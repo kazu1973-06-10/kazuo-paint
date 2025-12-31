@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KazuO外壁塗装紹介所</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<header class="bg-dark text-white py-4 mb-4">
+  <div class="container">
+    <h1 class="h3 mb-1">KazuO外壁塗装紹介所</h1>
+    <p class="mb-0">縦・横を入力するだけで、外壁塗装の概算目安を表示します。</p>
+    <p class="mb-0 small opacity-75">近畿圏を中心に活動予定（遠方の場合は出張費をいただく場合があります）</p>
+  </div>
+</header>
+
+<main class="container mb-5">
+
+  <section class="mb-4">
+    <h2 class="h5">まずは「だいたい」を知りたい方向け</h2>
+    <p class="mb-1">訪問営業を呼ぶ前に、金額感だけサクッと把握できます。</p>
+    <p class="small text-muted mb-0">
+      ※金額は概算目安です。足場・付帯部・劣化状況・塗料グレード等で前後します。
+    </p>
+  </section>
+
+  <section class="mb-4">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5 mb-3">概算見積り</h2>
+
+        <form id="estimateForm" class="row g-3">
+          <div class="col-md-6">
+            <label for="length" class="form-label">建物の縦（m）</label>
+            <input type="number" class="form-control" id="length" min="1" step="0.1" required>
+          </div>
+          <div class="col-md-6">
+            <label for="width" class="form-label">建物の横（m）</label>
+            <input type="number" class="form-control" id="width" min="1" step="0.1" required>
+          </div>
+
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary">概算を計算</button>
+          </div>
+        </form>
+
+        <hr>
+
+        <div id="resultArea" class="mt-3" style="display:none;">
+          <h3 class="h6">概算結果</h3>
+          <p class="mb-1">想定外壁面積：<span id="areaResult"></span> ㎡</p>
+          <p class="mb-1">概算金額：<strong><span id="priceMin"></span> 〜 <span id="priceMax"></span> 円</strong></p>
+
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            <!-- ① 友だち追加（ユーザー指定のコードそのまま） -->
+            <a href="https://lin.ee/lvZ3tcy">
+              <img src="https://scdn.line-apps.com/n/line_add_friends/btn/ja.png" alt="友だち追加" height="36" border="0">
+            </a>
+
+            <!-- ② 見積り内容を自動入力してトーク画面へ -->
+            <a id="lineMessageBtn" class="btn btn-success" href="#" role="button">
+              見積り内容を送って相談する
+            </a>
+          </div>
+
+          <p class="small text-muted mt-2 mb-0">
+            ※遠方の場合は出張費をいただく場合があります（事前にご案内します）
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // ▼▼▼ ここだけあなたのLINE公式アカウントの「LINE ID」に変更してください（例：@kazuopaint）
+  const LINE_OA_ID = "@289ospwg"; // ← @から始まるIDを入れる
+  // ▲▲▲
+
+  document.getElementById('estimateForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const length = parseFloat(document.getElementById('length').value);
+    const width  = parseFloat(document.getElementById('width').value);
+
+    if (isNaN(length) || isNaN(width) || length <= 0 || width <= 0) {
+      alert('縦・横には1以上の数値を入力してください。');
+      return;
+    }
+
+    // 想定：2階建て（高さ約5.4m）
+    const height = 5.4;
+    const perimeter = (length + width) * 2;
+    const area = perimeter * height;
+
+    // 仮の単価レンジ（後で友達の単価に差し替え）
+    const pricePerSqmMin = 2000;
+    const pricePerSqmMax = 3000;
+
+    const estimateMin = Math.round(area * pricePerSqmMin);
+    const estimateMax = Math.round(area * pricePerSqmMax);
+
+    document.getElementById('areaResult').textContent = area.toFixed(1);
+    document.getElementById('priceMin').textContent   = estimateMin.toLocaleString();
+    document.getElementById('priceMax').textContent   = estimateMax.toLocaleString();
+    document.getElementById('resultArea').style.display = 'block';
+
+    // LINEに自動入力する本文を作る
+    const msg =
+      `【概算見積り】\n` +
+      `縦：${length}m / 横：${width}m\n` +
+      `想定外壁面積：約${area.toFixed(1)}㎡\n` +
+      `概算：${estimateMin.toLocaleString()}〜${estimateMax.toLocaleString()}円\n\n` +
+      `（相談内容）気になる点や写真があれば送ってください。`;
+
+    // LINE公式のトーク画面を「入力欄に文章入り」で開くURL（公式仕様）
+    // https://line.me/R/oaMessage/{LINE_ID}/?{text}
+    const url = "https://line.me/R/oaMessage/" + encodeURIComponent(LINE_OA_ID) + "/?" + encodeURIComponent(msg);
+
+    document.getElementById('lineMessageBtn').setAttribute('href', url);
+  });
+</script>
+
+</body>
+</html>
+
